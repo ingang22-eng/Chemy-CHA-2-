@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[차병건 1등 과학 연구소 고2 화학 2학기 기말대비 2회차]</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .btn-choice.selected { transform: scale(1.05); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5); }
+        .correct { background-color: #f0fdf4; border-color: #4ade80; }
+        .incorrect { background-color: #fef2f2; border-color: #f87171; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="container mx-auto max-w-5xl p-4 sm:p-8">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-gray-800">차병건 1등 과학 연구소</h1>
+            <p class="text-lg text-gray-600 mt-2">2회차 개념 테스트 [물의 자동 이온화]</p>
+        </header>
+
+        <!-- Start Page -->
+        <div id="start-page" class="page active">
+            <div class="bg-white p-8 rounded-2xl shadow-lg text-center fade-in">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">개념 테스트 응시하기</h2>
+                <p class="text-gray-600 mb-6">성적 추이 분석을 위해 이름을 입력해주세요.</p>
+                <input type="text" id="student-name" class="w-full max-w-sm border-2 border-gray-300 p-3 rounded-lg text-center text-lg focus:border-blue-500 focus:ring-blue-500" placeholder="이름을 입력하세요">
+                <button id="start-btn" class="mt-6 w-full max-w-sm bg-blue-600 text-white font-bold py-3 px-8 rounded-xl text-lg hover:bg-blue-700 active:scale-95 transition-transform duration-200 shadow-lg">
+                    테스트 시작
+                </button>
+            </div>
+            
+            <div class="mt-8 border-t pt-8">
+                <div class="bg-white p-8 rounded-2xl shadow-lg text-center fade-in">
+                    <h2 class="text-xl font-bold text-gray-700 mb-4">관리자 모드</h2>
+                    <input type="password" id="admin-password" class="w-full max-w-sm border-2 border-gray-300 p-3 rounded-lg text-center text-lg focus:border-blue-500 focus:ring-blue-500" placeholder="비밀번호를 입력하세요">
+                    <p id="admin-error-msg" class="text-red-500 text-sm h-5 mt-2"></p>
+                    <button id="admin-login-btn" class="mt-2 w-full max-w-sm bg-gray-700 text-white font-bold py-3 px-8 rounded-xl text-lg hover:bg-gray-800 active:scale-95 transition-transform duration-200 shadow-lg">
+                        관리자 로그인
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Page -->
+        <div id="quiz-page" class="page">
+             <main class="fade-in">
+                <section id="ox-quiz-section" class="mb-10">
+                    <h2 class="text-2xl font-bold text-gray-700 border-l-4 border-blue-500 pl-4 mb-6">I. OX 퀴즈</h2>
+                    <div id="ox-questions-container" class="space-y-4"></div>
+                </section>
+                <section id="fill-quiz-section">
+                    <h2 class="text-2xl font-bold text-gray-700 border-l-4 border-green-500 pl-4 mb-6">II. 빈칸 채우기 퀴즈</h2>
+                    <div id="fill-questions-container" class="space-y-4"></div>
+                </section>
+                <div class="mt-12 text-center">
+                    <button id="submit-btn" class="w-full max-w-md bg-blue-600 text-white font-bold py-4 px-8 rounded-xl text-lg hover:bg-blue-700 active:scale-95 transition-transform duration-200 shadow-lg">
+                        채점 및 결과 분석하기
+                    </button>
+                </div>
+            </main>
+        </div>
+
+        <!-- Analysis Page -->
+        <div id="analysis-page" class="page">
+            <div class="space-y-8 fade-in">
+                <section class="bg-white p-8 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-bold text-center text-gray-800 mb-6">종합 성적 분석 리포트</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                        <div><p class="text-gray-500 text-sm font-bold">내 점수</p><p id="user-score" class="text-5xl font-bold text-blue-600"></p></div>
+                        <div><p class="text-gray-500 text-sm font-bold">전체 평균</p><p id="average-score" class="text-5xl font-bold text-green-600"></p></div>
+                        <div><p class="text-gray-500 text-sm font-bold">응시자 수</p><p id="total-participants" class="text-5xl font-bold text-gray-700"></p></div>
+                    </div>
+                </section>
+                
+                <section class="bg-white p-8 rounded-2xl shadow-lg">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4"><span id="user-name-header"></span>님의 성적 추이</h3>
+                    <canvas id="score-trend-chart"></canvas>
+                </section>
+
+                <section class="bg-white p-8 rounded-2xl shadow-lg">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">문항별 상세 분석</h3>
+                    <div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="border-b-2"><th class="p-3">문항</th><th class="p-3">정답</th><th class="p-3">내 답변</th><th class="p-3 text-center">전체 정답률</th><th class="p-3 text-center">예상 난이도</th></tr></thead><tbody id="analysis-table-body"></tbody></table></div>
+                </section>
+                
+                <section id="review-notes-section" class="bg-white p-8 rounded-2xl shadow-lg">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">오답 노트</h3>
+                    <div id="review-notes-container" class="space-y-4 mt-4"></div>
+                </section>
+
+                <div class="text-center">
+                    <button id="restart-btn" class="w-full max-w-md bg-gray-700 text-white font-bold py-3 px-8 rounded-xl text-lg hover:bg-gray-800 active:scale-95 transition-transform duration-200 shadow-lg">
+                        새로운 시험 응시하기
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Page -->
+        <div id="admin-page" class="page">
+            <div class="bg-white p-8 rounded-2xl shadow-lg fade-in">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">관리자 대시보드</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50"><tr class="border-b-2"><th class="p-3">이름</th><th class="p-3">점수</th><th class="p-3">응시일</th></tr></thead>
+                        <tbody id="admin-table-body"></tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-8">
+                     <button id="admin-logout-btn" class="w-full max-w-md bg-gray-700 text-white font-bold py-3 px-8 rounded-xl text-lg hover:bg-gray-800 active:scale-95 transition-transform duration-200 shadow-lg">
+                        로그아웃
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData={ox:[{q:"순수한 물은 전기적으로 중성이다.",a:"O"},{q:"순수한 물에서는 H₃O⁺의 농도가 OH⁻의 농도보다 크다.",a:"X",exp:"순수한 물(중성)에서는 H₃O⁺의 농도와 OH⁻의 농도가 같습니다."},{q:"물의 이온 곱 상수(Kw) 값은 온도와 상관없이 항상 1.0 x 10⁻¹⁴ 이다.",a:"X",exp:"Kw 값은 온도에 따라 변하며, 1.0 x 10⁻¹⁴는 25℃에서의 값입니다."},{q:"물에 산을 첨가하면 H₃O⁺의 농도는 증가한다.",a:"O"},{q:"물에 염기를 첨가하면 OH⁻의 농도는 감소한다.",a:"X",exp:"염기를 첨가하면 OH⁻의 농도는 증가합니다."},{q:"물의 자동 이온화 반응은 흡열 반응이다.",a:"O",exp:"온도가 높아질수록 Kw 값이 커지므로 흡열 반응임을 알 수 있습니다."},{q:"pH는 -log[OH⁻]로 정의된다.",a:"X",exp:"pH는 -log[H₃O⁺]로 정의됩니다."},{q:"pH가 3인 용액은 산성 용액이다.",a:"O"},{q:"pH가 7인 용액은 항상 중성이다.",a:"X",exp:"25℃에서만 중성이며, 온도가 변하면 중성의 pH도 변합니다."},{q:"25℃에서 [H₃O⁺] = 1.0 x 10⁻⁵ M 이면, pOH = 9 이다.",a:"O",exp:"pH = 5 이므로, pH + pOH = 14 에서 pOH = 9 입니다."},{q:"물의 이온 곱 상수는 Kw = [H₃O⁺] + [OH⁻] 이다.",a:"X",exp:"Kw = [H₃O⁺] × [OH⁻] 입니다."},{q:"25℃에서 산성 용액의 [H₃O⁺] 농도는 1.0 x 10⁻⁷ M 보다 크다.",a:"O"},{q:"25℃에서 염기성 용액의 pOH는 7보다 크다.",a:"X",exp:"염기성 용액은 [OH⁻] > 1.0 x 10⁻⁷ M 이므로, pOH < 7 입니다."},{q:"2H₂O ⇌ H₃O⁺ + OH⁻ 반응을 물의 자동 이온화 반응이라고 한다.",a:"O"},{q:"순수한 물에 염화 나트륨(NaCl)을 녹이면 pH가 변한다.",a:"X",exp:"NaCl은 강산과 강염기의 중화 반응으로 생성된 염이므로 물에 녹아도 액성을 변화시키지 않습니다."},{q:"온도가 증가하면 순수한 물의 pH는 감소한다.",a:"O",exp:"온도가 증가하면 Kw가 커져 [H₃O⁺]가 증가하므로 pH는 감소합니다."},{q:"모든 수용액에서 pKw = pH + pOH 관계가 성립한다.",a:"O"},{q:"25℃에서 pKw의 값은 14이다.",a:"O"},{q:"pOH가 12인 용액은 산성 용액이다.",a:"O",exp:"pOH가 12이면 pH는 2이므로 산성입니다 (25℃ 기준)."},{q:"산성 용액에도 OH⁻ 이온은 존재한다.",a:"O",exp:"농도가 매우 낮을 뿐, 존재하지 않는 것은 아닙니다."}],fill:[{q:"순수한 물에서 H₂O 분자 일부가 H₃O⁺와 OH⁻로 나누어지는 반응을 물의 ___ ___라고 한다.",a:"자동 이온화"},{q:"물의 이온 곱 상수(Kw)는 ___에 따라서만 변하는 값이다.",a:"온도"},{q:"25℃에서 순수한 물의 pH는 ___이다.",a:"7"},{q:"용액의 액성을 나타내는 지수로, -log[H₃O⁺]로 정의되는 값을 ___라고 한다.",a:"pH"},{q:"25℃에서 pH와 pOH의 합은 항상 ___이다.",a:"14"},{q:"산성 용액에서는 [H₃O⁺]가 [OH⁻]보다 ___. (크다/작다)",a:"크다"},{q:"염기성 용액의 pH는 7보다 ___. (크다/작다)",a:"크다"},{q:"물의 자동 이온화 반응은 흡열 반응이므로, 온도가 높아지면 Kw 값은 ___한다. (증가/감소)",a:"증가"},{q:"25℃ 기준, [H₃O⁺] = 1.0 x 10⁻⁴ M인 용액의 pOH는 ___이다.",a:"10"},{q:"pOH가 3인 용액은 ___성 용액이다.",a:"염기성"},{q:"물의 이온 곱 상수는 Kw = [H₃O⁺] × [___] 로 표현된다.",a:"OH⁻"},{q:"중성 용액에서는 [H₃O⁺]와 [OH⁻]의 농도가 ___. (같다/다르다)",a:"같다"},{q:"pH가 1 감소하면 [H₃O⁺] 농도는 ___배 증가한다.",a:"10"},{q:"온도가 일정할 때, 수용액에서 [H₃O⁺]와 [OH⁻]의 농도 곱은 항상 ___ 값으로 일정하다.",a:"Kw"},{q:"온도를 100℃로 높이면 순수한 물의 pH는 7보다 ___진다. (높아/낮아)",a:"낮아"},{q:"pH는 용액에 들어있는 ___ 이온의 농도를 나타내는 척도이다.",a:"수소"},{q:"강산을 물에 넣으면, 물의 자동 이온화 평형은 ___반응 쪽으로 이동한다.",a:"역"},{q:"pOH는 -log[___]로 계산된다.",a:"OH⁻"},{q:"pH가 13인 용액의 [H₃O⁺] 농도는 ___ M이다. (25℃ 기준)",a:"1.0x10⁻¹³"},{q:"액성이 염기성일수록 pOH 값은 ___진다. (커/작아)",a:"작아"}]};
+        
+        const pages = document.querySelectorAll('.page');
+        const startBtn = document.getElementById('start-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const adminLoginBtn = document.getElementById('admin-login-btn');
+        const adminLogoutBtn = document.getElementById('admin-logout-btn');
+        
+        const studentNameInput = document.getElementById('student-name');
+        const adminPasswordInput = document.getElementById('admin-password');
+        const adminErrorMsg = document.getElementById('admin-error-msg');
+        
+        const oxContainer = document.getElementById('ox-questions-container');
+        const fillContainer = document.getElementById('fill-questions-container');
+        
+        let currentUser = '';
+        let currentUserAnswers = { ox: [], fill: [] };
+        let scoreTrendChart = null;
+
+        function switchPage(pageId) {
+            pages.forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function renderQuiz() {
+            oxContainer.innerHTML = '';
+            fillContainer.innerHTML = '';
+            currentUserAnswers = { ox: Array(quizData.ox.length), fill: Array(quizData.fill.length) };
+
+            quizData.ox.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.id = `ox-card-${index}`;
+                card.className = 'question-card bg-white p-6 rounded-xl shadow-sm border-2 border-transparent';
+                card.innerHTML = `<p class="text-gray-800 text-lg mb-4"><span class="font-bold mr-2">${index + 1}.</span>${item.q}</p><div class="flex space-x-4"><button data-q-index="${index}" data-choice="O" class="btn-choice w-full py-2 px-4 bg-gray-200 rounded-lg font-bold text-gray-700 hover:bg-blue-200">O</button><button data-q-index="${index}" data-choice="X" class="btn-choice w-full py-2 px-4 bg-gray-200 rounded-lg font-bold text-gray-700 hover:bg-red-200">X</button></div>`;
+                oxContainer.appendChild(card);
+            });
+
+            quizData.fill.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.id = `fill-card-${index}`;
+                card.className = 'question-card bg-white p-6 rounded-xl shadow-sm border-2 border-transparent';
+                const questionText = item.q.replace(/___/g, `<input type="text" id="fill-input-${index}" class="w-24 border-b-2 border-gray-300 focus:border-blue-500 outline-none text-center bg-transparent mx-1">`);
+                card.innerHTML = `<p class="text-gray-800 text-lg mb-2"><span class="font-bold mr-2">${quizData.ox.length + index + 1}.</span>${questionText}</p>`;
+                fillContainer.appendChild(card);
+            });
+        }
+
+        function calculateAndRenderAnalysis(latestResult) {
+            const allResults = JSON.parse(localStorage.getItem('allQuizResults')) || [];
+            
+            const totalScores = allResults.reduce((sum, result) => sum + result.score, 0);
+            const averageScore = allResults.length > 0 ? (totalScores / allResults.length) : latestResult.score;
+            document.getElementById('user-score').textContent = `${latestResult.score}/${latestResult.total}`;
+            document.getElementById('average-score').textContent = `${averageScore.toFixed(1)}/${latestResult.total}`;
+            document.getElementById('total-participants').textContent = `${allResults.length}명`;
+
+            const userHistory = allResults.filter(r => r.name === currentUser);
+            document.getElementById('user-name-header').textContent = currentUser;
+            const chartCtx = document.getElementById('score-trend-chart').getContext('2d');
+            const labels = userHistory.map((_, i) => `${i + 1}회차`);
+            const data = userHistory.map(r => (r.score / r.total) * 100);
+            
+            if (scoreTrendChart) scoreTrendChart.destroy();
+            scoreTrendChart = new Chart(chartCtx, {type:'line',data:{labels,datasets:[{label:'점수 변동(%)',data,borderColor:'rgba(59, 130, 246, 1)',backgroundColor:'rgba(59, 130, 246, 0.1)',fill:true,tension:0.2}]},options:{scales:{y:{beginAtZero:true,max:100}}}});
+
+            const tableBody = document.getElementById('analysis-table-body');
+            tableBody.innerHTML = '';
+            const totalQuestions = quizData.ox.length + quizData.fill.length;
+            const questionStats = Array(totalQuestions).fill(0).map(() => ({ correct: 0, total: 0 }));
+
+            allResults.forEach(result=>{result.answers.ox.forEach((ans,i)=>{if(ans.isCorrect)questionStats[i].correct++;questionStats[i].total++;});result.answers.fill.forEach((ans,i)=>{const qIndex=quizData.ox.length+i;if(ans.isCorrect)questionStats[qIndex].correct++;questionStats[qIndex].total++;});});
+
+            const renderRow=(qData,userAnsData,qIndex)=>{const stats=questionStats[qIndex];const correctRate=stats.total>0?(stats.correct/stats.total)*100:0;let difficulty;if(correctRate>70)difficulty='<span class="px-2 py-1 text-xs font-semibold text-green-800 bg-green-200 rounded-full">하</span>';else if(correctRate>40)difficulty='<span class="px-2 py-1 text-xs font-semibold text-yellow-800 bg-yellow-200 rounded-full">중</span>';else difficulty='<span class="px-2 py-1 text-xs font-semibold text-red-800 bg-red-200 rounded-full">상</span>';const row=document.createElement('tr');row.className=`border-b ${!userAnsData.isCorrect?'bg-red-50':''}`;row.innerHTML=`<td class="p-3">${qIndex+1}. ${qData.q.substring(0,20)}...</td><td class="p-3 font-mono">${qData.a}</td><td class="p-3 font-mono ${userAnsData.isCorrect?'text-blue-600':'text-red-600 font-bold'}">${userAnsData.answer||'(미입력)'}</td><td class="p-3 text-center">${correctRate.toFixed(1)}%</td><td class="p-3 text-center">${difficulty}</td>`;tableBody.appendChild(row);};
+            quizData.ox.forEach((q,i)=>renderRow(q,latestResult.answers.ox[i],i));
+            quizData.fill.forEach((q,i)=>renderRow(q,latestResult.answers.fill[i],quizData.ox.length+i));
+            
+            renderReviewNotes(latestResult);
+        }
+
+        function renderReviewNotes(latestResult) {
+            const container = document.getElementById('review-notes-container');
+            container.innerHTML = '';
+            let incorrectCount = 0;
+
+            const createNoteHTML = (type, qIndex, qData, ans) => {
+                incorrectCount++;
+                const fullQIndex = type === 'OX' ? qIndex + 1 : quizData.ox.length + qIndex + 1;
+                const explanation = qData.exp || `정답은 '${qData.a}' 입니다.`;
+                return `<div class="p-4 bg-gray-50 rounded-lg border">
+                        <p class="font-bold text-gray-800">${type} ${qIndex + 1}번 (전체 ${fullQIndex}번)</p>
+                        <p class="text-sm text-gray-600 mt-1">${qData.q.replace(/___/g, '___')}</p>
+                        <p class="mt-2 text-red-500">내 답변: ${ans.answer || '미입력'}</p>
+                        <p class="mt-1 text-blue-600 font-bold">해설: ${explanation}</p>
+                    </div>`;
+            };
+
+            latestResult.answers.ox.forEach((ans, i) => { if (!ans.isCorrect) container.innerHTML += createNoteHTML('OX', i, quizData.ox[i], ans); });
+            latestResult.answers.fill.forEach((ans, i) => { if (!ans.isCorrect) container.innerHTML += createNoteHTML('빈칸', i, quizData.fill[i], ans); });
+
+            if (incorrectCount === 0) container.innerHTML = '<p class="text-center text-green-600 font-bold py-4">틀린 문제가 없습니다! 완벽해요!</p>';
+        }
+
+        function renderAdminDashboard() {
+            const allResults = JSON.parse(localStorage.getItem('allQuizResults')) || [];
+            const tableBody = document.getElementById('admin-table-body');
+            tableBody.innerHTML = '';
+            if (allResults.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="3" class="text-center p-4">아직 응시한 학생이 없습니다.</td></tr>';
+                return;
+            }
+            allResults.sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp));
+            allResults.forEach(result=>{
+                const date=new Date(result.timestamp).toLocaleString('ko-KR');
+                const row=`<tr class="border-b"><td class="p-3">${result.name}</td><td class="p-3">${result.score}/${result.total}</td><td class="p-3">${date}</td></tr>`;
+                tableBody.innerHTML += row;
+            });
+        }
+
+        startBtn.addEventListener('click', () => {
+            currentUser = studentNameInput.value.trim();
+            if (!currentUser) { studentNameInput.focus(); return; }
+            renderQuiz();
+            switchPage('quiz-page');
+        });
+        
+        oxContainer.addEventListener('click', (e) => {
+            if(e.target.classList.contains('btn-choice')){const index=e.target.dataset.qIndex;const choice=e.target.dataset.choice;currentUserAnswers.ox[index]=choice;const buttons=oxContainer.querySelectorAll(`button[data-q-index="${index}"]`);buttons.forEach(btn=>btn.classList.remove('selected','bg-blue-500','text-white','bg-red-500'));e.target.classList.add('selected');e.target.classList.add(choice==='O'?'bg-blue-500':'bg-red-500','text-white');}
+        });
+
+        submitBtn.addEventListener('click', () => {
+            let score=0;const total=quizData.ox.length+quizData.fill.length;const detailedAnswers={ox:[],fill:[]};
+            quizData.ox.forEach((item,index)=>{const userAnswer=currentUserAnswers.ox[index];const isCorrect=userAnswer===item.a;if(isCorrect)score++;detailedAnswers.ox.push({answer:userAnswer,isCorrect});});
+            quizData.fill.forEach((item,index)=>{const inputEl=document.getElementById(`fill-input-${index}`);const userAnswer=inputEl.value.trim().replace(/\s/g, '');const isCorrect=userAnswer===item.a.replace(/\s/g, '');if(isCorrect)score++;detailedAnswers.fill.push({answer:userAnswer,isCorrect});});
+            const newResult={name:currentUser,score:score,total:total,answers:detailedAnswers,timestamp:new Date().toISOString()};
+            const allResults=JSON.parse(localStorage.getItem('allQuizResults'))||[];allResults.push(newResult);localStorage.setItem('allQuizResults',JSON.stringify(allResults));
+            calculateAndRenderAnalysis(newResult);
+            switchPage('analysis-page');
+        });
+
+        restartBtn.addEventListener('click', () => {
+            studentNameInput.value = '';
+            switchPage('start-page');
+        });
+
+        adminLoginBtn.addEventListener('click', () => {
+            const password = adminPasswordInput.value;
+            adminErrorMsg.textContent = '';
+            // 비밀번호는 '0829' 입니다.
+            if (password === '0829') {
+                adminPasswordInput.value = '';
+                renderAdminDashboard();
+                switchPage('admin-page');
+            } else {
+                adminErrorMsg.textContent = '비밀번호가 일치하지 않습니다.';
+            }
+        });
+
+        adminLogoutBtn.addEventListener('click', () => {
+            switchPage('start-page');
+        });
+
+    </script>
+</body>
+</html>
